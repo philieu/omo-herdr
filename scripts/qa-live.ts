@@ -89,6 +89,7 @@ try {
   paneId = workspace.result.root_pane.pane_id;
   Object.assign(process.env, env, { HERDR_ENV: "1", HERDR_BIN_PATH: bin, HERDR_PANE_ID: paneId });
   delete process.env.OMO_HERDR_OWNER_PID;
+  delete process.env.HC_TERMINAL_ID;
   const session = SessionManager.inMemory(base);
   session.appendSessionInfo("QA session");
   const h = await host(session);

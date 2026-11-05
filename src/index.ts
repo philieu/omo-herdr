@@ -1,15 +1,17 @@
 import type { ExtensionAPI, ExtensionContext, UIPromptKind } from "@code-yeongyu/senpi";
 import { isAbsolute } from "node:path";
 import { doctorReport } from "./doctor.ts";
-import { claimPane, readEnvironment } from "./environment.ts";
+import { claimPane, readAppEnvironment, readEnvironment } from "./environment.ts";
 import { displayText, metadataFor } from "./metadata.ts";
+import { OscReporter, terminalWriter } from "./osc.ts";
 import { Overview } from "./overview.ts";
-import { cliTransport, Reporter } from "./reporter.ts";
+import { cliTransport, Reporter, type StatusReporter } from "./reporter.ts";
 
 export default function omoHerdr(pi: ExtensionAPI): void {
   const environment = readEnvironment(process.env);
+  const app = readAppEnvironment(process.env);
   const metadataEnabled = process.env.OMO_HERDR_METADATA !== "0";
-  let reporter: Reporter | undefined;
+  let reporter: StatusReporter | undefined;
   let releaseClaim: (() => void) | undefined;
   let active = false;
   let compacting = false;
@@ -29,8 +31,8 @@ export default function omoHerdr(pi: ExtensionAPI): void {
       ctx.ui.notify(await doctorReport(ctx, environment, reporter, metadataEnabled, action === "doctor"), "info");
     },
   });
-  if (!environment) return;
-  const overview = metadataEnabled ? new Overview(pi, publish) : undefined;
+  if (!environment && !app) return;
+  const overview = metadataEnabled && environment ? new Overview(pi, publish) : undefined;
 
   function reset(): void {
     active = false;
@@ -61,7 +63,7 @@ export default function omoHerdr(pi: ExtensionAPI): void {
     if (!reporter) {
       releaseClaim = claimPane();
       if (!releaseClaim) return;
-      reporter = new Reporter(environment.pane, cliTransport(environment));
+      reporter = environment ? new Reporter(environment.pane, cliTransport(environment)) : new OscReporter(terminalWriter(ctx.ui));
     }
     // New/resumed/forked sessions can reuse the same extension instance.
     reset();

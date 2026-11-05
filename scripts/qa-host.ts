@@ -44,6 +44,7 @@ try {
     HERDR_ENV: "1", HERDR_BIN_PATH: bin, HERDR_PANE_ID: "w1:p1", HERDR_SOCKET_PATH: endpoint,
   });
   delete process.env.OMO_HERDR_OWNER_PID;
+  delete process.env.HC_TERMINAL_ID;
   const loaded = await discoverAndLoadExtensions([new URL("../src/index.ts", import.meta.url).pathname], directory, directory);
   assert.deepEqual(loaded.errors, []);
   assert.equal(loaded.extensions.length, 1);

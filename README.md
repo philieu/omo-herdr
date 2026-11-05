@@ -4,7 +4,8 @@
 [![npm](https://img.shields.io/npm/v/omo-herdr.svg)](https://www.npmjs.com/package/omo-herdr)
 [![GitHub release](https://img.shields.io/github/v/release/mastertyko/omo-herdr.svg)](https://github.com/mastertyko/omo-herdr/releases/latest)
 
-An OMO Native extension that reports lifecycle state and session metadata to [Herdr](https://herdr.dev/docs/integrations/).
+An OMO Native extension that reports lifecycle state and session metadata to Herdr, both the
+[Herdr TUI](https://herdr.dev/docs/integrations/) and the [Herdr app](https://herdr.dev/).
 Herdr displays `omo` as the pane's agent and uses the reported state for its normal
 status, waits, notifications, and workspace rollups.
 
@@ -13,7 +14,7 @@ The extension has no runtime dependencies and does not modify Herdr.
 ## Requirements
 
 - OMO Native with Senpi **2026.9.12 or later**. Verified with `omo-ai 5.0.0-0.beta.56` and Senpi `2026.9.12`.
-- Herdr **0.9.0**, running the OMO terminal pane.
+- Herdr TUI **0.9.0**, or the Herdr app (verified with app 0.1.12 and herdr-core 0.1.18), running the OMO terminal pane.
 - Node.js **24 or later** for development and tests. OMO's own loader loads the TypeScript extension.
 
 Older Senpi versions may lack the UI prompt events or TUI mode field this extension needs.
@@ -72,6 +73,22 @@ If a dialog remains open after the run settles, the pane remains blocked until t
 
 The UI events cover prompts routed through Senpi's extension UI. A third-party tool
 that bypasses that API and reads terminal input directly will need a separate adapter.
+
+## Herdr app
+
+In a Herdr app terminal (herdr-core sets `HC_TERMINAL_ID`), the extension writes the same
+lifecycle states to its own terminal as OSC 7501 status reports with `app=omo`. No socket,
+CLI or configuration is involved. Each report also carries the session name as `title` and
+the open prompt or current tool activity as `msg`; `hc get <terminal>` shows them.
+`OMO_HERDR_METADATA=0` reduces reports to the state alone. The extension clears its report
+on shutdown and reload, and herdr-core clears it when OmO exits.
+
+The sidebar tokens, task counts, `profiles/sidebar.toml` and the `herdr_summary` tool are
+TUI-only and are not registered in app terminals. `/herdr doctor` skips the TUI CLI probes
+there and names the terminal to check with `hc get`.
+
+The innermost Herdr wins. A Herdr TUI pane inside an app terminal reports to the TUI
+(`TERM_PROGRAM=herdr`), and stale Herdr TUI variables inherited by an app terminal are ignored.
 
 ## Session metadata and diagnostics
 

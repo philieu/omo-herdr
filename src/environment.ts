@@ -6,13 +6,22 @@ export interface HerdrEnvironment {
   socket: string;
 }
 
+export interface AppEnvironment {
+  terminal: string;
+}
+
 export const OWNER_ENV = "OMO_HERDR_OWNER_PID";
+
+export function readAppEnvironment(env: NodeJS.ProcessEnv): AppEnvironment | undefined {
+  const terminal = env.HC_TERMINAL_ID?.trim();
+  return terminal && env.TERM_PROGRAM !== "herdr" ? { terminal } : undefined;
+}
 
 export function readEnvironment(env: NodeJS.ProcessEnv): HerdrEnvironment | undefined {
   const bin = env.HERDR_BIN_PATH;
   const pane = env.HERDR_PANE_ID;
   const socket = env.HERDR_SOCKET_PATH;
-  if (env.HERDR_ENV !== "1" || !bin || !isAbsolute(bin) || !pane?.trim() || !socket?.trim()) {
+  if (env.HERDR_ENV !== "1" || !bin || !isAbsolute(bin) || !pane?.trim() || !socket?.trim() || readAppEnvironment(env)) {
     return undefined;
   }
   return { bin, pane, socket };

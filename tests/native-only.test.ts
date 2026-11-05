@@ -9,6 +9,7 @@ test("only native sidebar metadata subscribes to shared agent events", () => {
     HERDR_ENV: "1", HERDR_BIN_PATH: "/unused/herdr",
     HERDR_SOCKET_PATH: "/unused/herdr.sock", HERDR_PANE_ID: "w1:p1",
   });
+  delete process.env.HC_TERMINAL_ID;
   try {
     for (const enabled of [false, true]) {
       process.env.OMO_HERDR_METADATA = enabled ? "1" : "0";

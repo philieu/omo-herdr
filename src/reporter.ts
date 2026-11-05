@@ -18,6 +18,8 @@ export interface DeliveryHealth {
   failures: number;
 }
 
+export type StatusReporter = Pick<Reporter, "report" | "close" | "diagnostics">;
+
 /** One in-flight command and one pending snapshot; metadata never changes lifecycle authority. */
 export class Reporter {
   private transport: Transport;

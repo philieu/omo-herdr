@@ -20,6 +20,7 @@ test("extension reports lifecycle, ignores agent_end, isolates non-TUI sessions 
     HERDR_PANE_ID: "w1:p1", OMO_HERDR_TEST_LOG: log, OMO_HERDR_METADATA: "0",
   });
   delete process.env.OMO_HERDR_OWNER_PID;
+  delete process.env.HC_TERMINAL_ID;
   let handlers = new Map<string, Handler>();
   function load() {
     handlers = new Map();
